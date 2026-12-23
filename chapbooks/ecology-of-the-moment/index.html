@@ -1,257 +1,345 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-mode="alt-mode">
 <head>
-  <meta charset="UTF-8">
-  <title>ecology of the moment – km.rowe</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-  <style>
-    html, body {
-      background: black;
-      color: #aaf0ff;
-      font-family: 'VT323', monospace;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-    }
-    /* site-wide mode alignment */
-    body.alt-mode { color: #aaf0ff; }   /* cyan/blue */
-    body.crt-mode { color: #00ff8b; }   /* green */
-    body.epaper-mode {
-      background: #f6f6f1 !important;
-      color: #1a1a1a !important;
-    }
-    body.epaper-mode .book-box {
-      background: #fbfbf8 !important;
-      color: #1a1a1a !important;
-      border-color: #aaa !important;
-      box-shadow: none !important;
-    }
-    body.epaper-mode .cover { background: #f6f6f1 !important; }
-
-    .toolbar {
-      position: fixed;
-      top: 10px;
-      right: 20px;
-      display: flex;
-      gap: 1rem;
-      z-index: 9999;
-    }
-    .button {
-      background: transparent;
-      border: 1px solid currentColor;
-      color: inherit;
-      padding: 0.4rem 1rem;
-      font-family: 'VT323', monospace;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-    .cover {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      background: black;
-      z-index: 9998;
-      cursor: pointer;
-      text-align: center;
-      padding: 1rem;
-    }
-    pre {
-      font-size: 0.9rem;
-      white-space: pre-wrap;
-      text-align: center;
-      line-height: 1.2;
-      padding: 0 10px;
-    }
-    .crack {
-      animation: shatter 1.2s ease-in-out forwards;
-    }
-    @keyframes shatter {
-      0% { transform: scale(1) rotate(0deg); opacity: 1; }
-      100% { transform: scale(3) rotate(720deg); opacity: 0; }
-    }
-    .container {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      padding: 6rem 1rem 3rem 1rem;
-      box-sizing: border-box;
-      justify-content: flex-start;
-    }
-    .book-box {
-      width: 90%;
-      max-width: 720px;
-      height: 60vh;
-      border: 2px solid currentColor;
-      padding: 2rem;
-      margin: 1rem;
-      background: rgba(0, 0, 0, 0.9);
-      box-shadow: 0 0 20px currentColor;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: currentColor black;
-    }
-    .book-box::-webkit-scrollbar {
-      width: 6px;
-    }
-    .book-box::-webkit-scrollbar-thumb {
-      background-color: currentColor;
-    }
-    .book-box::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .page-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 2rem;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-    }
-    .controls {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      margin-top: 1rem;
-    }
-    .poem-title {
-      font-size: 1.4rem;
-      margin-bottom: 1rem;
-      display: block;
-      text-align: center;
-    }
-
-    @media screen and (max-width: 600px) {
-
-      .toolbar {
-        top: 5px;
-        right: 5px;
-        flex-direction: column;
-      }
-      .button {
-        padding: 0.3rem 0.8rem;
-        font-size: 0.9rem;
-      }
-      .book-box {
-        padding: 1rem;
-        height: 55vh;
-      }
-      .cover pre {
-        font-size: 0.8rem;
-      }
-      .poem-title {
-        font-size: 1.2rem;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ecology of the moment, km.rowe</title>
+<meta name="description" content="ecology of the moment, a chapbook by kevin m rowe in 12 pages.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/km.css">
+<script>
+document.documentElement.classList.add("js");
+try{const m=localStorage.getItem("mode");if(["alt-mode","crt-mode","epaper-mode"].includes(m))document.documentElement.dataset.mode=m}catch{}
+</script>
+<script src="/km.js" defer></script>
 </head>
-<body class="alt-mode">
-  <div class="toolbar">
-    <button class="button" id="modeToggle">green mode</button>
-    <button class="button" onclick="exitPage(event)">exit</button>
-  </div>
-
-  <!-- click sound -->
-  <audio id="click-sound" src="/assets/click.wav" preload="auto"></audio>
-
-  <div class="cover" onclick="startBook()">
-    <pre id="mirror">⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-      ⠀⠀⠀⠀⠀⠀⠀⠀⢰⣆⠀⢿⢢⡀⠸⣱⡀⢀⢤⡶⡄⠀⠀⠀⠀⠀⠀⠀⠀
-      ⠀⠀⠀⢰⣤⡴⣴⠢⣧⣿⢤⣈⠺⡧⣺⠷⡟⠓⠃⣇⢧⣶⣀⠀⠀⠀⠀⠀⠀
-      ⠀⢀⡀⢠⠽⣇⣹⠓⠽⡌⠓⠹⢶⢿⠀⢠⠁⡈⡶⠓⠋⠙⢻⡹⢓⡶⠀⠀⠀
-      ⠀⣬⣿⡎⠓⠒⠻⢄⡀⢳⡀⠀⢸⠈⢦⢸⠀⣸⢇⠀⢀⣠⡞⢉⣡⣴⣲⠄⠀
-      ⢠⣽⣈⣇⣴⣲⠖⠀⠉⠚⠳⣄⢸⠀⠈⣿⠊⡼⡦⢏⠉⠀⠉⢙⠮⢱⡆⠀⠀
-      ⠘⢎⡇⠘⢧⡀⣀⣤⣤⠄⠀⠈⢻⣇⢀⣽⠖⢣⣣⡤⠤⠒⠚⣝⣆⠀⠀⠀⠀
-      ⠀⠀⠓⠢⠤⠽⢧⣀⠀⠀⠀⠀⠀⣿⠏⢹⡴⠋⠙⠒⠶⢖⢤⡀⢀⣤⣶⠗⠀
-      ⡢⢄⠐⠮⠷⢆⠀⠈⠙⠛⠛⠻⢶⣿⠀⣾⢀⣀⣀⣤⠤⡼⡓⢋⣿⠫⢕⡆⠀
-      ⠈⣻⠧⠤⠤⠤⠿⠗⠒⠒⠛⠶⣤⣿⣼⠛⠉⠙⠒⣶⡖⠳⡗⠺⡿⣤⣤⢄⡀
-      ⠰⣹⠀⠀⠀⢟⡆⠀⠀⠀⠀⠀⠈⣿⡿⠀⠀⠀⠀⢧⠇⠀⠀⠀⠀⠙⠮⡯⠀
-      ⠀⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣿⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣿⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣼⣿⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-      ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣤⠾⠛⣿⠙⠛⠶⢦⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀</pre>
-    <h1>ecology of the moment</h1>
-    <h2>by kevin m rowe</h2>
-    <p><em>click the tree to begin</em></p>
-  </div>
-
-  <div class="container" id="reader">
-    <div class="book-box" id="stanzaBox"></div>
-    <div class="controls">
-      <span class="page-number" id="pageIndicator">Page 1</span>
-    </div>
-    <div class="page-buttons">
-      <button class="button" onclick="prevStanza()">← previous page</button>
-      <button class="button" onclick="nextStanza()">next page →</button>
-    </div>
-  </div>
-
-  <script>
-    const stanzas = [
-      {"title": "forest moment", "body": "there are colours here\nand shapes, all sorts of sizes, oh\nand smells—sharp smells and deep smells\nthe kind that are the result of your moving feet\nall crunchy pine needles\nand soft moss and the sound of water\nall those things the colour of forest\n all those things the sound of trees\nall those things the feeling of loneliness\nwithout being lonely\nwe make house shapes with the forest\nwe make shapes like home or shapes like lost\nwithout being lost\nbecause being lost is impossible here,\n in the ecology of the moment\nwhere time is concentric circles\n made around the marrow of each long breath."},
-      {"title": "lake moment", "body": "lakeside and idle-wise\nall the shape of water and\nthe colour of mirror\nall skyward and wise words\n all insect captain, ant on a leaf\nall grasshoppers as bait and\nbrown trout on the line\nyep, a shy guy and a fish fry\ndon't forget the skillet\nbetter with butter\nlet me leap into the lake\nlet me swim under blue sky\nlet me lure little fish\nlet me lakeside laze\nif not fishing, lying in\nthe hammock just moving\nwith the easy afternoon breeze."},
-      {"title": "desert moment", "body": "busy me biznaga\nmy dusty footprints\nblood moon at\nwitches rock, all\nblack wool and white salt\nwe whip in the wind\nwe wander and water lust\ndesert birds on\nburros back, and\ndry chiles and desert flowers\nthe purple and red evening\ndivided by an adobe wall\nthis side is ours, by the\nold crumbling church, we\nmake tortillas the colour of the sun\nwe make living shapes\nsome form of puppetry\nan odd number of knives to forks,\n the pantry is empty\n except for a can of beans\n and our bed is full of sand."},
-      {"title": "hillside moment", "body": "adiós azucenca\nholding onto the hillside\ntelling nighttime stories\npretending the stars\npulling light towards\nyour tiny little hearts\nwhere hillside histories\nhurry downhill, children\nchasing a lizard\ngrandmother left her\nscarf in the tree, white\npatterns embroidered in\nwhite wool, not a flag\nof surrender but a\nwoven dream\nwe wild like rivers\nwe worldly creatures\nleaving our words\nin holes on the hillside."},
-      {"title": "city moment", "body": "so much cement\nso the climate\nis so different\nand although we are\nbeautiful, and\nthe city is too\nwe might remember\nthe desert, we might\nremember the slow day\nwe might recall the\ntime we recoiled at home\nthe earthquake knocking\nat the door\nand this city is a costume\nwe all like to wear, we\ndrink our money here\nwe stand in lines\nwe plant sad gardens\nwe brag the city\nthough it doesn't seem to\ncare about us in return."},
-      {"title": "prairie moment", "body": "grow me up\ngrasslands\neither green\nnor golden\neither wind\nnor rain\nor maybe\ngas and oil\nred-breasted\nrobins on pumpjacks\ngreen wooden\ngrain elevators\nrusting old\ntrain cabooses\non a black iron bridge\nabove the frozen river\nwrite me or rot me\ni was raised like a barn\namong tiny yellow flowers\n on a roadside mustard seed farm."},
-      {"title": "river moment", "body": "ripen me riparian\nor carry me current\nand currently, i am\noxbow lake, lately\nabandoned after\nmeaningfully meandering\nmy boots are full of mud\nskin pocked by\nmosquito bites\nbarely enough time\nto take another breath\nbefore under we go\nwith the undertow\nand the river carries\nme strong, and i wear\nthe river and it is\naware of me, birds\nmake trumpets and\na dog plays near\nthe shore by the\nwillow trees, i am\nwith water and it\nholds me, and the\nfly fishermen make\ncowboy shapes as\ni drift by, always\ndrifting until the\nriver runs dry."},
-      {"title": "tundra moment", "body": "bore me boreal\nand that is why\nyou must end\nbut believe me\nbetter with\nborealis or berries\ninto jam, just\nliken me to lichen\nand grow me on a rock\ngrow me green\nor grow me and\nthrow me, all\ntender me tundra\nhowl like a wolf\ntender me between\nmoon and earth\ntender me tundra\nas tempting as it is\nmake my body a\ntemple, buried beneath\nthe rocks all airy and alpine\nall treeless after trapline\nsaxifrage and lupine."},
-      {"title": "valley moment", "body": "volley me valley\nfrom mountainside\nto mountainside\nsupposed to be\na prairie boi\nbut no longer\nlook for me in\nvalleys be they\nyellow or green\ntempt me tendril\nand we will climb\nthe cathedral wall\ntogether, we will\ndrink from the well\nwe will dance with\nthe grasses and\ncollect insects and\ndraw in the dirt\nwith our fingers\nlittle circles always\nlittle circles."},
-      {"title": "animal moment", "body": "animate me animal\nnot so amicable\na million mammals\nmaking sound\nand i am drawn\nthe way you see\nme, drawn to you\na person like you\na person like me."},
-      {"title": "rancher moment", "body": "write a poem\nor ride it, and\ni will be inside it\nevery word, every sound\nrighteously ranchero\nbut don't get me wrong\ni don't write poems\ni don't speak em,\nbut some folk they\nseek them, and\nif i may i might\ni may just sing for you\na tin can cowboi’s song\nleather boots en denim,\nplaid that way is that\nwhisky or just me and\na buckskin hat\nrancour me rancher\na pitchfork a painter\nnot poet, not writer."},
-      {"title": "astro moment", "body": "too many stars\nand too many poems\nabout them\nand too many words\nto confuse and go on then\nno more poems\njust chants and\nchants will be\na chance for you\na chance for me\nwe colour the\nconscious all cosmic\nand nauseous\nwe spin at 460\nmeters a second\nsorry not sorry\nanother little\nspace story\nastro or astray\ni am here to stay."}
-    ];
-
-    let current = 0;
-
-    function renderStanza() {
-      const stanza = stanzas[current];
-      document.getElementById('stanzaBox').innerHTML =
-        `<span class="poem-title">${stanza.title}</span>` +
-        stanza.body.replace(/\\n/g, '<br>');
-      document.getElementById('pageIndicator').textContent =
-        `Page ${current + 1} of ${stanzas.length}`;
-    }
-
-    function nextStanza() {
-      if (current < stanzas.length - 1) { current++; renderStanza(); }
-    }
-
-    function prevStanza() {
-      if (current > 0) { current--; renderStanza(); }
-    }
-
-    function exitPage(event) {
-      event.stopPropagation();
-      window.location.href = "/";
-    }
-
-    function startBook() {
-      const mirror = document.getElementById('mirror');
-      mirror.classList.add('crack');
-      setTimeout(() => {
-        document.querySelector('.cover').style.display = 'none';
-        document.getElementById('reader').style.display = 'flex';
-        renderStanza();
-      }, 1200);
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') nextStanza();
-      if (e.key === 'ArrowLeft') prevStanza();
-    });
-  </script>
-
-  <!-- shared mode logic -->
-  <script src="/mode.js"></script>
+<body>
+<div class="room book" data-slug="ecology-of-the-moment" data-state="cover">
+<canvas aria-hidden="true"></canvas>
+<header>
+<a href="/#chapbooks">all chapbooks</a>
+<button id="sound" type="button">sound off</button>
+<button id="mode" type="button">green</button>
+</header>
+<main>
+<div class="text">
+<div class="cover">
+<h1>ecology of the moment</h1>
+<p>by kevin m rowe</p>
+<div class="go">
+<button id="open" type="button">break it open</button>
+<button id="resume" type="button" hidden></button>
+<button id="all" type="button">read as one page</button>
+</div>
+</div>
+<section class="leaf" aria-label="page 1">
+<h2>forest moment</h2>
+<p class="poem">there are colours here
+and shapes, all sorts of sizes, oh
+and smells—sharp smells and deep smells
+the kind that are the result of your moving feet
+all crunchy pine needles
+and soft moss and the sound of water
+all those things the colour of forest
+all those things the sound of trees
+all those things the feeling of loneliness
+without being lonely
+we make house shapes with the forest
+we make shapes like home or shapes like lost
+without being lost
+because being lost is impossible here,
+in the ecology of the moment
+where time is concentric circles
+made around the marrow of each long breath.</p>
+</section>
+<section class="leaf" aria-label="page 2">
+<h2>lake moment</h2>
+<p class="poem">lakeside and idle-wise
+all the shape of water and
+the colour of mirror
+all skyward and wise words
+all insect captain, ant on a leaf
+all grasshoppers as bait and
+brown trout on the line
+yep, a shy guy and a fish fry
+don't forget the skillet
+better with butter
+let me leap into the lake
+let me swim under blue sky
+let me lure little fish
+let me lakeside laze
+if not fishing, lying in
+the hammock just moving
+with the easy afternoon breeze.</p>
+</section>
+<section class="leaf" aria-label="page 3">
+<h2>desert moment</h2>
+<p class="poem">busy me biznaga
+my dusty footprints
+blood moon at
+witches rock, all
+black wool and white salt
+we whip in the wind
+we wander and water lust
+desert birds on
+burros back, and
+dry chiles and desert flowers
+the purple and red evening
+divided by an adobe wall
+this side is ours, by the
+old crumbling church, we
+make tortillas the colour of the sun
+we make living shapes
+some form of puppetry
+an odd number of knives to forks,
+the pantry is empty
+except for a can of beans
+and our bed is full of sand.</p>
+</section>
+<section class="leaf" aria-label="page 4">
+<h2>hillside moment</h2>
+<p class="poem">adiós azucenca
+holding onto the hillside
+telling nighttime stories
+pretending the stars
+pulling light towards
+your tiny little hearts
+where hillside histories
+hurry downhill, children
+chasing a lizard
+grandmother left her
+scarf in the tree, white
+patterns embroidered in
+white wool, not a flag
+of surrender but a
+woven dream
+we wild like rivers
+we worldly creatures
+leaving our words
+in holes on the hillside.</p>
+</section>
+<section class="leaf" aria-label="page 5">
+<h2>city moment</h2>
+<p class="poem">so much cement
+so the climate
+is so different
+and although we are
+beautiful, and
+the city is too
+we might remember
+the desert, we might
+remember the slow day
+we might recall the
+time we recoiled at home
+the earthquake knocking
+at the door
+and this city is a costume
+we all like to wear, we
+drink our money here
+we stand in lines
+we plant sad gardens
+we brag the city
+though it doesn't seem to
+care about us in return.</p>
+</section>
+<section class="leaf" aria-label="page 6">
+<h2>prairie moment</h2>
+<p class="poem">grow me up
+grasslands
+either green
+nor golden
+either wind
+nor rain
+or maybe
+gas and oil
+red-breasted
+robins on pumpjacks
+green wooden
+grain elevators
+rusting old
+train cabooses
+on a black iron bridge
+above the frozen river
+write me or rot me
+i was raised like a barn
+among tiny yellow flowers
+on a roadside mustard seed farm.</p>
+</section>
+<section class="leaf" aria-label="page 7">
+<h2>river moment</h2>
+<p class="poem">ripen me riparian
+or carry me current
+and currently, i am
+oxbow lake, lately
+abandoned after
+meaningfully meandering
+my boots are full of mud
+skin pocked by
+mosquito bites
+barely enough time
+to take another breath
+before under we go
+with the undertow
+and the river carries
+me strong, and i wear
+the river and it is
+aware of me, birds
+make trumpets and
+a dog plays near
+the shore by the
+willow trees, i am
+with water and it
+holds me, and the
+fly fishermen make
+cowboy shapes as
+i drift by, always
+drifting until the
+river runs dry.</p>
+</section>
+<section class="leaf" aria-label="page 8">
+<h2>tundra moment</h2>
+<p class="poem">bore me boreal
+and that is why
+you must end
+but believe me
+better with
+borealis or berries
+into jam, just
+liken me to lichen
+and grow me on a rock
+grow me green
+or grow me and
+throw me, all
+tender me tundra
+howl like a wolf
+tender me between
+moon and earth
+tender me tundra
+as tempting as it is
+make my body a
+temple, buried beneath
+the rocks all airy and alpine
+all treeless after trapline
+saxifrage and lupine.</p>
+</section>
+<section class="leaf" aria-label="page 9">
+<h2>valley moment</h2>
+<p class="poem">volley me valley
+from mountainside
+to mountainside
+supposed to be
+a prairie boi
+but no longer
+look for me in
+valleys be they
+yellow or green
+tempt me tendril
+and we will climb
+the cathedral wall
+together, we will
+drink from the well
+we will dance with
+the grasses and
+collect insects and
+draw in the dirt
+with our fingers
+little circles always
+little circles.</p>
+</section>
+<section class="leaf" aria-label="page 10">
+<h2>animal moment</h2>
+<p class="poem">animate me animal
+not so amicable
+a million mammals
+making sound
+and i am drawn
+the way you see
+me, drawn to you
+a person like you
+a person like me.</p>
+</section>
+<section class="leaf" aria-label="page 11">
+<h2>rancher moment</h2>
+<p class="poem">write a poem
+or ride it, and
+i will be inside it
+every word, every sound
+righteously ranchero
+but don't get me wrong
+i don't write poems
+i don't speak em,
+but some folk they
+seek them, and
+if i may i might
+i may just sing for you
+a tin can cowboi’s song
+leather boots en denim,
+plaid that way is that
+whisky or just me and
+a buckskin hat
+rancour me rancher
+a pitchfork a painter
+not poet, not writer.</p>
+</section>
+<section class="leaf" aria-label="page 12">
+<h2>astro moment</h2>
+<p class="poem">too many stars
+and too many poems
+about them
+and too many words
+to confuse and go on then
+no more poems
+just chants and
+chants will be
+a chance for you
+a chance for me
+we colour the
+conscious all cosmic
+and nauseous
+we spin at 460
+meters a second
+sorry not sorry
+another little
+space story
+astro or astray
+i am here to stay.</p>
+</section>
+<section class="end">
+<h2>whole again</h2>
+<div class="go">
+<a href="/chapbooks/cana-y-camaron/">next: caña y camarón</a>
+<a href="/#chapbooks">all chapbooks</a>
+</div>
+</section>
+</div>
+<div class="stage"><pre aria-hidden="true">
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡀
+⠀⠀⠀⠀⠀⠀⠀⠀⢰⣆⠀⢿⢢⡀⠸⣱⡀⢀⢤⡶⡄
+⠀⠀⠀⢰⣤⡴⣴⠢⣧⣿⢤⣈⠺⡧⣺⠷⡟⠓⠃⣇⢧⣶⣀
+⠀⢀⡀⢠⠽⣇⣹⠓⠽⡌⠓⠹⢶⢿⠀⢠⠁⡈⡶⠓⠋⠙⢻⡹⢓⡶
+⠀⣬⣿⡎⠓⠒⠻⢄⡀⢳⡀⠀⢸⠈⢦⢸⠀⣸⢇⠀⢀⣠⡞⢉⣡⣴⣲⠄
+⢠⣽⣈⣇⣴⣲⠖⠀⠉⠚⠳⣄⢸⠀⠈⣿⠊⡼⡦⢏⠉⠀⠉⢙⠮⢱⡆
+⠘⢎⡇⠘⢧⡀⣀⣤⣤⠄⠀⠈⢻⣇⢀⣽⠖⢣⣣⡤⠤⠒⠚⣝⣆
+⠀⠀⠓⠢⠤⠽⢧⣀⠀⠀⠀⠀⠀⣿⠏⢹⡴⠋⠙⠒⠶⢖⢤⡀⢀⣤⣶⠗
+⡢⢄⠐⠮⠷⢆⠀⠈⠙⠛⠛⠻⢶⣿⠀⣾⢀⣀⣀⣤⠤⡼⡓⢋⣿⠫⢕⡆
+⠈⣻⠧⠤⠤⠤⠿⠗⠒⠒⠛⠶⣤⣿⣼⠛⠉⠙⠒⣶⡖⠳⡗⠺⡿⣤⣤⢄⡀
+⠰⣹⠀⠀⠀⢟⡆⠀⠀⠀⠀⠀⠈⣿⡿⠀⠀⠀⠀⢧⠇⠀⠀⠀⠀⠙⠮⡯
+⠀⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⡇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣿⣇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣿⡀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣿⡇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⡇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⡇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⠇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣼⣿⣄
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣤⠾⠛⣿⠙⠛⠶⢦⠄
+</pre></div>
+</main>
+<nav class="turn" aria-label="pages">
+<button type="button">previous</button>
+<output></output>
+<button type="button">next</button>
+</nav>
+</div>
 </body>
 </html>

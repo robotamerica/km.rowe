@@ -1,45 +1,184 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-mode="alt-mode">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>km.rowe</title>
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=VT323&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="favicon.png" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>km.rowe</title>
+<meta name="description" content="An archive of poetic works by km.rowe: six chapbooks you open, scatter and put back together by reading.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/km.css">
+<script>
+document.documentElement.classList.add("js");
+try{const m=localStorage.getItem("mode");if(["alt-mode","crt-mode","epaper-mode"].includes(m))document.documentElement.dataset.mode=m}catch{}
+</script>
+<script src="/km.js" defer></script>
 </head>
-<body class="alt-mode">
-  <div class="scanlines"></div>
-
-  <header>
-    <div class="logo blinking-cursor">km.rowe</div>
-    <nav>
-      <a href="index.html">home</a>
-      <a href="chapbooks.html">chapbooks</a>
-      <a href="links.html">links</a>
-    </nav>
-    <button class="toggle-mode" onclick="toggleCRT()" id="modeToggle">green mode</button>
-  </header>
-
-  <audio id="click-sound" src="assets/click.wav" preload="auto"></audio>
-
-  <main class="about-container">
-    <section class="about-text">
-      <h1>about</h1>
-      <p>
-        km.rowe is a terrible polymath. he is a poet, writer, printer, photographer,
-        geographer, and multidisciplinary artist working out of xalapa, mexico. this
-        site is an archive of his poetic works. you can meet his other personalities 
-        in the <a href="links.html">links</a> section, or browse some of his <a href="chapbooks.html">chapbooks</a> while you are here.
-      </p>
-    </section>
-
-    <aside class="about-image">
-      <img src="assets/kmrowelogo.png" alt="km.rowe portrait" class="crt-image" />
-    </aside>
-  </main>
-
-  <script src="mode.js"></script>
-
+<body>
+<div class="room">
+<canvas aria-hidden="true"></canvas>
+<header>
+<h1 class="name">km.rowe</h1>
+<button id="sound" type="button">sound off</button>
+<button id="mode" type="button">green</button>
+</header>
+<main class="shelf" id="chapbooks">
+<div>
+<ul class="titles">
+<li><a href="/chapbooks/a-poem/" data-art="art0" data-pages="8">a poem<small>km. nada, 8 pages</small></a></li>
+<li><a href="/chapbooks/the-colour-mirror/" data-art="art1" data-pages="60">the colour mirror<small>kevin m rowe, 60 pages</small></a></li>
+<li><a href="/chapbooks/ecology-of-the-moment/" data-art="art2" data-pages="12">ecology of the moment<small>kevin m rowe, 12 pages</small></a></li>
+<li><a href="/chapbooks/cana-y-camaron/" data-art="art3" data-pages="19">caña y camarón<small>km rowe, 19 pages</small></a></li>
+<li><a href="/chapbooks/autogenic/" data-art="art4" data-pages="24">autogenic mapping &amp; other transgressive cartographies<small>kevin m rowe, 24 pages</small></a></li>
+<li><a href="/chapbooks/poem%5Bom%5Doem%5Bpoem%5D/" data-art="art5" data-pages="94">poem[oṃ]oem[poem]<small>kevin m rowe, 94 pages</small></a></li>
+</ul>
+<p class="hint"><a id="anywhere" href="/chapbooks/a-poem/">open anywhere</a><a href="#about">about</a><a href="#links">links</a></p>
+</div>
+<button class="stage" type="button" aria-label="next drawing"><pre aria-hidden="true">
+⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⡀
+⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⣶⠀⠀⠀⠀⢰⡆⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⣿⠀⠀⠀⠀⢸⡇⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⣿⣀⣀⣀⣀⣸⡇⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⣿⠀⠀⠀⠀⢸⡇⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⣿⠀⠀⠀⠀⢸⡇⠀⠀⣿
+⠀⠀⠀⠀⠸⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠃
+</pre></button>
+</main>
+</div>
+<div class="below">
+<section id="about">
+<h2>about</h2>
+<p>km.rowe is a terrible polymath. he is a poet, writer, printer, photographer, geographer, and multidisciplinary artist working out of oaxaca, mexico. this site is an archive of his poetic works.</p>
+<img src="/assets/km.webp" width="720" height="720" alt="drawing of km.rowe in a wide-brimmed hat, round glasses, bandana and overalls" loading="lazy">
+</section>
+<section id="links">
+<h2>his other personalities</h2>
+<ul class="links">
+<li><a href="https://kmsgarden.com">kmsgarden.com <span>digital garden</span></a></li>
+<li><a href="https://kmrowe.info">kmrowe.info <span>work and projects</span></a></li>
+<li><a href="https://robotameri.ca">robotameri.ca <span>blog</span></a></li>
+<li><a href="https://kmnada.bearblog.dev/">kmnada.bearblog.dev <span>arts blog</span></a></li>
+<li><a href="https://kmnada.site">kmnada.site <span>photography</span></a></li>
+<li><a href="https://unexpected.quest">unexpectEd.quest <span>deschooling</span></a></li>
+<li><a href="https://squiddd.bearblog.dev">squiddd <span>experimental poetic blog</span></a></li>
+<li><a href="https://404commons.com">the 404 commons <span>pages as seeds</span></a></li>
+<li><a href="https://kmnada.mmm.page">kmnada.mmm.page <span>old</span></a></li>
+<li><a href="https://special.fish/leaf">special.fish <span>social</span></a></li>
+<li><a href="https://ko-fi.com/kmrowe">ko-fi <span>support</span></a></li>
+</ul>
+</section>
+</div>
+<script type="text/plain" id="art0">
+⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⡀
+⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⣶⠀⠀⠀⠀⢰⡆⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⣿⠀⠀⠀⠀⢸⡇⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⣿⣀⣀⣀⣀⣸⡇⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⣿⠀⠀⠀⠀⢸⡇⠀⠀⣿
+⠀⠀⠀⠀⢸⡇⠀⠀⣿⠀⠀⠀⠀⢸⡇⠀⠀⣿
+⠀⠀⠀⠀⠸⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠃
+</script>
+<script type="text/plain" id="art1">
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⣀⡀
+⠀⠀⠀⠀⠀⢀⣀⣀⣠⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣷⣦⣄⣀⣀⡀
+⠀⠀⠀⠀⠀⢸⣿⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⢸⣿⣿⣿⣿⡿⠟⠁⠀⠀⣀⣾⣿⣿⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⢸⣿⣿⡿⠋⠀⠀⠀⣠⣾⣿⡿⠋⠁⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⢸⠟⠉⠀⠀⢀⣴⣾⣿⠿⠋⠀⠀⠀⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣠⣴⣿⣿⠟⠁⠀⠀⠀⠀⠀⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⠀⣠⣾⣿⡿⠋⠁⠀⠀⠀⠀⠀⣠⣶⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⢸⣿⠿⠋⠀⠀⠀⠀⠀⢀⣠⣾⡿⠟⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⠘⠁⠀⠀⠀⠀⠀⢀⣴⣿⡿⠋⣠⣴⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⠀⠀⣠⣾⣿⠟⢁⣠⣾⣿⣿⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⢀⣠⣾⡿⠋⢁⣴⣿⣿⣿⣿⣿⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⣀⣀⣀⣈⣉⣉⣀⣀⣉⣉⣉⣉⣉⣉⣉⣀⣿⡇
+⠀⠀⠀⠀⠀⠘⠛⠛⠛⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠛⠛⠃
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠛⠛⠛⠛⠋⠉
+</script>
+<script type="text/plain" id="art2">
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡀
+⠀⠀⠀⠀⠀⠀⠀⠀⢰⣆⠀⢿⢢⡀⠸⣱⡀⢀⢤⡶⡄
+⠀⠀⠀⢰⣤⡴⣴⠢⣧⣿⢤⣈⠺⡧⣺⠷⡟⠓⠃⣇⢧⣶⣀
+⠀⢀⡀⢠⠽⣇⣹⠓⠽⡌⠓⠹⢶⢿⠀⢠⠁⡈⡶⠓⠋⠙⢻⡹⢓⡶
+⠀⣬⣿⡎⠓⠒⠻⢄⡀⢳⡀⠀⢸⠈⢦⢸⠀⣸⢇⠀⢀⣠⡞⢉⣡⣴⣲⠄
+⢠⣽⣈⣇⣴⣲⠖⠀⠉⠚⠳⣄⢸⠀⠈⣿⠊⡼⡦⢏⠉⠀⠉⢙⠮⢱⡆
+⠘⢎⡇⠘⢧⡀⣀⣤⣤⠄⠀⠈⢻⣇⢀⣽⠖⢣⣣⡤⠤⠒⠚⣝⣆
+⠀⠀⠓⠢⠤⠽⢧⣀⠀⠀⠀⠀⠀⣿⠏⢹⡴⠋⠙⠒⠶⢖⢤⡀⢀⣤⣶⠗
+⡢⢄⠐⠮⠷⢆⠀⠈⠙⠛⠛⠻⢶⣿⠀⣾⢀⣀⣀⣤⠤⡼⡓⢋⣿⠫⢕⡆
+⠈⣻⠧⠤⠤⠤⠿⠗⠒⠒⠛⠶⣤⣿⣼⠛⠉⠙⠒⣶⡖⠳⡗⠺⡿⣤⣤⢄⡀
+⠰⣹⠀⠀⠀⢟⡆⠀⠀⠀⠀⠀⠈⣿⡿⠀⠀⠀⠀⢧⠇⠀⠀⠀⠀⠙⠮⡯
+⠀⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⡇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⣿⣇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣿⡀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣿⡇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⡇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⡇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⠇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣼⣿⣄
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣤⠾⠛⣿⠙⠛⠶⢦⠄
+</script>
+<script type="text/plain" id="art3">
+⠀⠀⠀⠀⠀⠀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣤⣤⣀
+⠀⠀⠀⠀⢀⣀⡙⠻⢶⣶⣦⣴⣶⣶⣶⠾⠛⠛⠋⠉⠉⠉⠉⠙⠃
+⠀⠀⠀⠀⠀⠉⠉⠙⠛⠛⠋⠉⠉⠡⣤⣴⣶⣶⣾⣿⣿⣿⣛⣩⣤⡤⠖
+⠀⠀⠀⠀⠀⠀⠀⠀⢠⣴⣾⠂⣴⣦⠈⣿⣿⣿⣿⣿⣿⠿⠛⣋⠁
+⠀⠀⠀⠀⢀⣼⣿⣶⣄⡉⠻⣧⣌⣁⣴⣿⣿⣿⣿⣿⣿⡿⠛⠁
+⠀⠀⠀⠀⣾⣿⣿⣿⣿⣿⣦⡈⢻⣿⣿⣿⣿⡿⠿⠛⠉
+⠀⠀⠀⡀⢻⣿⣿⣿⣿⣿⣿⣿⡄⠙⠛⠉⠁
+⠀⠀⢠⣷⣄⡉⠻⢿⣿⣿⣿⠏⠠⢶⣄⡀
+⠀⠀⢸⣿⣿⣿⣶⣤⣈⠙⠁⠰⣦⣀⠉⠻⣦⡀
+⠀⠀⠘⢿⣿⣿⣿⣿⣿⡇⠠⣦⣄⠉⠳⣤⠈⠛
+⠀⠀⠀⢠⣌⣉⡉⠉⣉⡁⠀⠀⠙⠗
+⠀⠀⠀⠀⠹⢿⣿⣿⣿⣿⣄
+⠀⠀⠀⠀⠀⠀⠙⠻⣿⣿⠟⢀⣤⡀⠀⠀⠀⠀⠀⠀⣀⣀⣠⣤⣤⣤
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠛⠿⠿⡿⠂⣀⣠⣤⣤⣤⣀⣉⣉⠉⠉
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠉⠙⠛⠛⠛⠛⠋⠉⠉⠁
+</script>
+<script type="text/plain" id="art4">
+⠀⠀⢀⣤⣶⣶⣤⣄⡀
+⠀⢀⣿⣿⣿⣿⣿⣿⣿⡆
+⠀⠸⣿⣿⣿⣿⣿⡟⡟⡗
+⠀⠀⠙⠏⠯⠛⣉⢲⣧⠟
+⠀⠀⠠⢭⣝⣾⠿⣴⣿⠇
+⠀⠀⢐⣺⡿⠁⠀⠈⠉
+⠀⠀⣚⣿⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀🤍
+⢀⣿⣿⣿⣷⢒⣢⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣠⣀⣄⣄
+⢰⣿⣿⡿⣿⣦⠬⢝⡄⠀⠀⠀⠀⠀⠀⢠⣿⠿⠿⠟⠛⠋⠁
+⠠⢿⣿⣷⠺⣿⣗⠒⠜⡄⠀⠀⠀⠀⣴⠟⠁
+⠀⣰⣿⣷⣍⡛⣯⣯⣙⡁⠀⠀⣠⡾⠁
+⠀⠨⢽⣿⣷⢍⣛⣶⢷⣼⣠⣾⠋
+⠀⠀⠘⢿⣿⣖⠬⣹⣶⣿⠟⠁
+⠀⠀⠀⠚⠿⠿⡒⠨⠛⠋
+⠀⠀⠀⠐⢒⣛⣷
+⠀⠀⠀⢘⣻⣭⣭
+⠀⠀⠀⡰⢚⣺⣿
+⠀⠀⢠⣿⣿⣿⣿⣦⡄
+⠀⠀⢸⡿⢿⣿⢿⡿⠃
+⠄⠀⠘⡇⣸⣿⣿⣿⣆
+⢀⠠⠀⠀⠸⣿⡿⠉⠁
+⡀⠄⠀⠠⢀⢿⡟⠀⡀⠀⡀⢀⡀
+</script>
+<script type="text/plain" id="art5">
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣄
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣤⠿⡰⢤⡚⡶⢤⠓⣹⠯⣷⡟
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⡟⢢⡱⢦⡟⠳⣌⢳⠇⣼⡟
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣙⠦⢱⣳⣋⠳⣌⠟⣰⡟
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⠦⡜⢢⣛⡶⢌⠓⡮⣽⡟
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⢯⡱⢍⢧⡻⣐⠮⢽⣡⡿
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣰⣿⠋⡲⢍⠾⡼⣑⠮⣩⣳⡿⠁
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣴⡿⣋⣽⢭⢯⣫⢵⢫⡽⢳⣿⠁
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣠⡶⣿⢿⢑⡯⣫⢞⣜⠭⢪⡜⢁⣾⡿
+⢀⡄⠀⣀⠀⠀⠀⢀⣤⡶⣟⠭⢲⡡⢳⣫⠺⣼⠊⢰⡾⣫⣾⣿⠏
+⠘⠻⠿⣷⣿⣶⡦⢭⣭⣍⣹⣼⢑⣧⣟⣲⡳⠯⣓⣵⡿⢋⣿⠏
+⠀⠀⠀⠀⠉⠛⠻⢷⣦⣄⣸⡿⠻⣿⣿⣷⣶⣶⠟⠁⠀⣾⡟
+⠀⠀⠀⠀⠀⠀⠀⠀⢈⣽⡟⠿⢶⣤⣌⡛⠛⠿⣷⣦⣼⣟
+⠀⠀⠀⠀⠀⠀⠀⠙⢫⡼⠞⢖⡦⡎⢿⠿⣻⣾⣷⢾⡿⠿⣿⣶⣦⣄⡀
+⠀⠀⠀⠀⠀⠀⢀⣤⣿⡶⠟⠛⠉⠀⠁⠉⠛⠙⣾⣯⠇⠀⠀⠀⣉⣽⣿⢿⣿⣶⣆⡀
+⠀⠀⠀⠀⠀⠀⢛⡟⠁⠀⠄⠀⠈⠀⠀⠀⠀⢰⣿⠁⣀⣤⣶⠿⠛⠉⠀⠀⠈⠉⠛
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⣷⠿⠛⠉
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠛⠃
+</script>
 </body>
 </html>

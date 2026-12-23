@@ -1,302 +1,607 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-mode="alt-mode">
 <head>
-  <meta charset="UTF-8">
-  <title>the colour mirror – km.rowe</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-  <style>
-    /* ===== Base / inherit site modes ===== */
-    html, body {
-      background: black;
-      color: #aaf0ff; 
-      font-family: 'VT323', monospace;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-    }
-    /* align with site palettes */
-    body.alt-mode { color: #aaf0ff; }   /* cyan/blue */
-    body.crt-mode { color: #00ff8b; }   /* green */
-    body.epaper-mode {
-      background: #f6f6f1 !important;
-      color: #1a1a1a !important;
-    }
-    body.epaper-mode .book-box {
-      background: #fbfbf8 !important;
-      color: #1a1a1a !important;
-      border-color: #aaa !important;
-      box-shadow: none !important;
-    }
-    body.epaper-mode .cover { background: #f6f6f1 !important; }
-
-    .toolbar {
-      position: fixed;
-      top: 10px;
-      right: 20px;
-      display: flex;
-      gap: 1rem;
-      z-index: 9999;
-    }
-    .button {
-      background: transparent;
-      border: 1px solid currentColor;
-      color: inherit;
-      padding: 0.4rem 1rem;
-      font-family: 'VT323', monospace;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-    .cover {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      background: black;
-      z-index: 9998;
-      cursor: pointer;
-      text-align: center;
-      padding: 1rem;
-    }
-    pre {
-      font-size: 0.9rem;
-      white-space: pre-wrap;
-      text-align: center;
-      line-height: 1.2;
-      padding: 0 10px;
-    }
-    .crack {
-      animation: shatter 1.2s ease-in-out forwards;
-    }
-    @keyframes shatter {
-      0% { transform: scale(1) rotate(0deg); opacity: 1; }
-      100% { transform: scale(3) rotate(720deg); opacity: 0; }
-    }
-    
-    .container {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      padding: 6rem 1rem 3rem 1rem;
-      box-sizing: border-box;
-      justify-content: flex-start;
-    }
-    .book-box {
-      width: 90%;
-      max-width: 720px;
-      height: 60vh;
-      border: 2px solid currentColor;
-      padding: 2rem;
-      margin: 1rem;
-      background: rgba(0, 0, 0, 0.9);
-      box-shadow: 0 0 20px currentColor;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: currentColor black;
-    }
-    .book-box::-webkit-scrollbar { width: 6px; }
-    .book-box::-webkit-scrollbar-thumb { background-color: currentColor; }
-    .book-box::-webkit-scrollbar-track { background: transparent; }
-
-    .page-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 2rem;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-    }
-    .controls {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      margin-top: 1rem;
-    }
-    @media screen and (max-width: 600px) {
-      .toolbar {
-        flex-direction: column;
-        gap: 0.5rem;
-        top: 5px;
-        right: 5px;
-      }
-      .book-box {
-        height: 50vh;
-        padding: 1rem;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the colour mirror, km.rowe</title>
+<meta name="description" content="the colour mirror, a chapbook by kevin m rowe in 60 pages.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/km.css">
+<script>
+document.documentElement.classList.add("js");
+try{const m=localStorage.getItem("mode");if(["alt-mode","crt-mode","epaper-mode"].includes(m))document.documentElement.dataset.mode=m}catch{}
+</script>
+<script src="/km.js" defer></script>
 </head>
-<body class="alt-mode">
-  <div class="toolbar">
-    <button class="button" id="modeToggle">green mode</button>
-    <button class="button" onclick="exitPage(event)">exit</button>
-  </div>
+<body>
+<div class="room book" data-slug="the-colour-mirror" data-state="cover">
+<canvas aria-hidden="true"></canvas>
+<header>
+<a href="/#chapbooks">all chapbooks</a>
+<button id="sound" type="button">sound off</button>
+<button id="mode" type="button">green</button>
+</header>
+<main>
+<div class="text">
+<div class="cover">
+<h1>the colour mirror</h1>
+<p>by kevin m rowe</p>
+<div class="go">
+<button id="open" type="button">break it open</button>
+<button id="resume" type="button" hidden></button>
+<button id="all" type="button">read as one page</button>
+</div>
+</div>
+<section class="leaf" aria-label="page 1">
+<p class="poem">I asked myself:
+"what is the difference
+between adultery and
+idolatry?"</p>
+</section>
+<section class="leaf" aria-label="page 2">
+<p class="poem">"Nothing" I said,
+"you either want to
+be a celebrity or
+fuck one."</p>
+</section>
+<section class="leaf" aria-label="page 3">
+<p class="poem">Rejoice
+rejoindre
+replace myself,
+celebratory leprosy
+I lose 35, 000 skin
+cells an hour. I am
+always
+    anew.
 
-  <!-- click sound -->
-  <audio id="click-sound" src="/assets/click.wav" preload="auto"></audio>
+always
+    becoming.
 
-  <div class="cover" onclick="startBook()">
-    <pre id="mirror">
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢀⣀⣀⣠⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣷⣦⣄⣀⣀⡀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⠀⢸⣿⣿⣿⣿⡿⠟⠁⠀⠀⣀⣾⣿⣿⠀⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⠀⢸⣿⣿⡿⠋⠀⠀⠀⣠⣾⣿⡿⠋⠁⠀⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⠀⢸⠟⠉⠀⠀⢀⣴⣾⣿⠿⠋⠀⠀⠀⠀⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣠⣴⣿⣿⠟⠁⠀⠀⠀⠀⠀⠀⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⠀⠀⣠⣾⣿⡿⠋⠁⠀⠀⠀⠀⠀⣠⣶⠀⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⠀⢸⣿⠿⠋⠀⠀⠀⠀⠀⢀⣠⣾⡿⠟⠀⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⠀⠘⠁⠀⠀⠀⠀⠀⢀⣴⣿⡿⠋⣠⣴⠀⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⠀⠀⣠⣾⣿⠟⢁⣠⣾⣿⣿⠀⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⢀⣠⣾⡿⠋⢁⣴⣿⣿⣿⣿⣿⠀⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⢸⣿⣀⣀⣀⣈⣉⣉⣀⣀⣉⣉⣉⣉⣉⣉⣉⣀⣿⡇⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠘⠛⠛⠛⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠛⠛⠃⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠛⠛⠛⠛⠋⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-</pre>
-    <h1>the colour mirror</h1>
-    <h2>by kevin m rowe</h2>
-    <p><em>click the mirror to begin</em></p>
-  </div>
-
-  <div class="container" id="reader">
-    <div class="book-box" id="stanzaBox"></div>
-    <div class="controls">
-      <span class="page-number" id="pageIndicator">Page 1 of 51</span>
-    </div>
-    <div class="page-buttons">
-      <button class="button" onclick="prevStanza()">← previous page</button>
-      <button class="button" onclick="nextStanza()">next page →</button>
-    </div>
-  </div>
-
- <script>
-    const stanzas = [
-      // — i —
-      'I asked myself:\n"what is the difference\nbetween adultery and\nidolatry?"',
-      '"Nothing" I said,\n"you either want to\nbe a celebrity or\nfuck one."',
-      'Rejoice\nrejoindre\nreplace myself,\ncelebratory leprosy\nI lose 35, 000 skin\ncells an hour. I am\nalways\n\xa0\xa0\xa0\xa0anew.\n\nalways\n\xa0\xa0\xa0\xa0becoming.\n\nalways\n\xa0\xa0\xa0\xa0changing.',
-      'Little duckling\ntiny baby gosling\nbaby baby changeling\nflying south in an\nantique sky.\nPaint me a portrait\nof that sky so pink\na single speck\na bird on the horizon\na pigeon\na carrier pigeon\npigeon post\nan undelivered love letter\nto a stranger\nfrozen in time\nthe pigeons\nmission.',
-      'Forget missionary position\nand forget the\ncrossroads\nforget the hollow\nhallows and\nlet the saints decay\nand turn to dust\nthe dust that billows out\nfrom old books\nopened by aging\nlibrarians\ndust to dust\nwhere\nrusting religions\ncorrupt love.',
-      'I have written this before\nbut before it was different.\nI used to know what\ndifference was\nwhat has another\nname \xa0 \xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0must\nbe different, and\nwhat lacks a name\nmust \xa0 \xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0be\nthe same the same.',
-      'When I wash my face\nin the morning,\nI feel different.\nAs time passes the past\nbecomes obsolete.\nI am a new animal\nall the same\na hungry animal\nno, not the same at all\nbut an animal the same,\nthis changeling\nthis animal.',
-      'I have a body\nI like to rest against\nyours.\nI have a celestial body\nthat\nI am forced to share.\nAn atlas of the universe:\na celestial map\nhas two hemispheres.\nCan you imagine without\nplacing yourself at some\nCartesian coordinate\nor another?\nYou can forget\nwhere you are,\nbut never forget\nwhere you come from.',
-      'When I was born\nI was just another statistic.\nBefore I had a name\nI had a number.\nMy mattress had a number too,\nit was hidden on its\nunderbelly.\nI slept in comfort\nall the time knowing I could\ncount on\nmy old mattress.',
-      'I never enjoyed counting sheep\nwe are different animals\nwe are different numerals\nwe are separated\nby the fact that I have fingers\nand toes\nthe fact\nthat \xa0 \xa0\xa0\xa0\xa0\xa0\xa0\xa0\xa0I can count\nthe fact \xa0 that\nI can speak\nmaybe you can speak?\nbut it is the language of\nthe cosmos and I am\na black hole.',
-      '···',
-      // — ii —
-      'We were written\nher and I wrote.',
-      'I knit her contently\nI knit her commonplace\nsee that window up there?\nI made it a picture\nand in it we framed our\nlives\nwhere the shadows strike\nthe wall and drip onto the\nfloor,\nwe were warm there once.\nI put it in a letter\nan envelope tied shut\nwith yarn.\nI knit her completely\nI knit her discretely\na cradle or a coffin?\nit\'s just a place to\nstore our things.\nShe was tucked in neatly\nbetween a Tijuana catcall\nand my lust for the night\nher words\nare water drops\nin a vacant tub\nthey echo soft\nthe world\'s thinnest drum.\nI knit her sublimely\nI knit her soulful',
-      'do you remember when we\nstitched our\nfingers and toes\ntogether?\nI still couldn\'t swim\nand she\nshe hugged me dry.',
-      '···',
-      // — iii —
-      '"Elaborate"\nsaid the colour to the\nmirror\n"What colour are you?"\nI ask.',
-      'Never repeat yourself to\nthe mirror\nthis mirror reflects\nonly shadows\nwet like the purple night',
-      'she tells me who\nI am\nmy reflection is\nher gaze',
-      'we laugh\nthrough eyelashes\nthick as\nforests',
-      'eyes just as brown\neyes just as green.',
-      '···',
-      // — iv —
-      'His arms folded like\norigami\npatient paper\ndissolving into wet\ncement\nwaiting, curled up\nlike a crooked fishhook\nagainst the wall\nof a building\nwhich defines the city\nwhich defies a country\nspitting Morse code into\nthe wind.',
-      'The street in front of me\nis being disembowelled,\nI feel its pain.',
-      'I am never late,\nbut today I am.',
-      'The waiting game is never\neasy for those who bore\nbanal as she waits\nmy bus passes by.',
-      '···',
-      // — v —
-      'I write suffocate\nyou hold your breath\nI write mother\nyou hold her hand\nI write myself\nyou read me\nI write her\nshe is mine\nshe is yours\nthis page is a mirror\n"I am white" says the\nmirror\nthe words are me\ninside of you\na book and the cosmos\nletters burn incandescent\nstars\nin the startling realization\nthat\nwe are in this together\nI write warmth\nher embrace\nthe night wet and cold.',
-      '···',
-      // — vi —
-      'Button gone missing\nand into the fold\nwhere the accordions bellow\nbreathes an iron lung\ndecadent figures dance\nbetween shadows\nof stars.',
-      'Button gone missing\na matrix of\napology\nthe sun cathartic\nthe midday moon\nbutton of the sky.',
-      'Button gone missing\nand into the fray\napologetic sky\nthe melody of noon\nwhere streets cracked\nlike elephant skin\ngreet the safety of\nour shoes\nand all while I am\nwith them I am\nmissing you.',
-      '···',
-      // — vii —
-      'I wrote her a beautiful bird\na sparrow\nborn of a gunshot wound\nthe same bird that\nrattled around\nmy ribcage\nblood red sparrow\nparade with the day\nwritten with red ribbon\na spoon in her nest\nsee that window up there?\nI made it a picture\nand in it\nshadows\nmirroring the mirage of life\nso pretty sewn into the\ndrapes\nso pretty where it becomes\ndifficult\nto\ndecipher\nwhere I begin\nand you end.',
-      '···',
-      // — viii —
-      'So pretty\nthe mirror that forgets\nour reflection\nso pretty the cause\npretty pretty pleased\npetty pestilence\nso pretty pendant\nbrass of bone skin\npretty picture\nwindow thief\nprettied up\nprying voyeur\ncold cuckold\nadrift with the snow\npillowed crystalline white\nso pretty the mirror\nthat reflects\nchildhood dreams\nso pretty analysis\npsycho or none-\nso pretty nun\nangelic soft\nbreast of\nmother\nso pretty word\nso pretty pretty\nso pretty kiss\nlip service\nfor the deaf\nso pretty sky\nopen to let\nus in.',
-      '···',
-      // — ix —
-      'Spectrum\nexpect \'em\nspectrum\nexcept \'em\nspectrum\nreject \'em.\nask again\nrepeat\n"Silver! I am silver!"\nsays the mirror.',
-      '"Lies! all lies!"\nscience replies.',
-      '···',
-      // — x —
-      'I beat the drum\ninside my head\nswollen becomes the\nmembrane',
-      'crackling struck\nmirrored vagueness\nwhere obscurantists\ncannot be wrong',
-      '"I am black"\nsays the mirror\n"wrong again"\nI say I say.',
-      'I bright the flame\ninside my liver\none drink\ntoo too many',
-      'I bright the light\nbehind the mirror\none switch\ntoo too many',
-      '"I smell of whisky"\nsays the mirror\n"that smell is me"\nI say.',
-      'I beat the drum\ninside my head\nso pretty pulsing\nheartbeat in a skull',
-      'the sparrow spiralled\ncaught my eye\nsemitone eye\nsepia tone vision',
-      '"I am brown"\nsays the mirror\n"you are not"\nI say.',
-      'I burn the night\nincandescent\nI burn the day\nsebutone',
-      '"I have soft skin"\nsays the mirror\n"that is I"\nI say.',
-      'Hands who have\nforgotten the\npleasure of\nwork',
-      'eyes who have\nforgotten\nthat mirrors\nlie.',
-      '···',
-      // — xi —
-      'I asked myself:\n"what is the difference\nbetween idolatry and\nadultery?"',
-      '"Everything" I said,\n"you either want to\nfuck a celebrity\nor be one"',
-      'placeless\nand placelessness\ncelebratory incest\nwe are the same\nthe mirror and I\nchanging positions\ninside out\noutside in\nwith my back to it\nthe mirror will make\nits faces\ncolourless portrait\nwe share this lie',
-      'the ambiguity of nature\nof the cosmos\nof our love\ninto the fold\nand into the fray.',
-      '"I am grey"\nthe mirror says\n"you are not"\nI say.',
-      'Colourless foul thing\ncolour it whatever\ncolour it deceitful\ncolour it her pretty\ncolour it her gone\ncolour it you\'re leaving\nbegun be gone\nbe gone begun\ncolour it memory\ndon\'t forget to forget\ncolour it amnesia\nand stray from its eyes.',
-      '"I am cold"\nthe mirror says\n"for once you are right"\nI say I say.'
-    ];
-
-    let current = 0;
-
-    function renderStanza() {
-      const s = stanzas[current];
-      if (s === '···') {
-        document.getElementById('stanzaBox').innerHTML =
-          '<div style="text-align:center;padding-top:35%;opacity:0.45;letter-spacing:0.4em;font-size:1.4rem">···</div>';
-      } else {
-        document.getElementById('stanzaBox').innerHTML = s.replace(/\n/g, '<br>');
-      }
-      document.getElementById('pageIndicator').textContent =
-        'Page ' + (current + 1) + ' of ' + stanzas.length;
-    }
-
-    function nextStanza() {
-      if (current < stanzas.length - 1) {
-        current++;
-        renderStanza();
-      }
-    }
-
-    function prevStanza() {
-      if (current > 0) {
-        current--;
-        renderStanza();
-      }
-    }
-
-    function exitPage(event) {
-      event.stopPropagation();
-      window.location.href = '/';
-    }
-
-    function startBook() {
-      const mirror = document.getElementById('mirror');
-      mirror.classList.add('crack');
-      setTimeout(() => {
-        document.querySelector('.cover').style.display = 'none';
-        document.getElementById('reader').style.display = 'flex';
-        renderStanza();
-      }, 1200);
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') nextStanza();
-      if (e.key === 'ArrowLeft') prevStanza();
-    });
-  </script>
-
-  <!-- shared mode logic -->
-  <script src="/mode.js"></script>
+always
+    changing.</p>
+</section>
+<section class="leaf" aria-label="page 4">
+<p class="poem">Little duckling
+tiny baby gosling
+baby baby changeling
+flying south in an
+antique sky.
+Paint me a portrait
+of that sky so pink
+a single speck
+a bird on the horizon
+a pigeon
+a carrier pigeon
+pigeon post
+an undelivered love letter
+to a stranger
+frozen in time
+the pigeons
+mission.</p>
+</section>
+<section class="leaf" aria-label="page 5">
+<p class="poem">Forget missionary position
+and forget the
+crossroads
+forget the hollow
+hallows and
+let the saints decay
+and turn to dust
+the dust that billows out
+from old books
+opened by aging
+librarians
+dust to dust
+where
+rusting religions
+corrupt love.</p>
+</section>
+<section class="leaf" aria-label="page 6">
+<p class="poem">I have written this before
+but before it was different.
+I used to know what
+difference was
+what has another
+name           must
+be different, and
+what lacks a name
+must           be
+the same the same.</p>
+</section>
+<section class="leaf" aria-label="page 7">
+<p class="poem">When I wash my face
+in the morning,
+I feel different.
+As time passes the past
+becomes obsolete.
+I am a new animal
+all the same
+a hungry animal
+no, not the same at all
+but an animal the same,
+this changeling
+this animal.</p>
+</section>
+<section class="leaf" aria-label="page 8">
+<p class="poem">I have a body
+I like to rest against
+yours.
+I have a celestial body
+that
+I am forced to share.
+An atlas of the universe:
+a celestial map
+has two hemispheres.
+Can you imagine without
+placing yourself at some
+Cartesian coordinate
+or another?
+You can forget
+where you are,
+but never forget
+where you come from.</p>
+</section>
+<section class="leaf" aria-label="page 9">
+<p class="poem">When I was born
+I was just another statistic.
+Before I had a name
+I had a number.
+My mattress had a number too,
+it was hidden on its
+underbelly.
+I slept in comfort
+all the time knowing I could
+count on
+my old mattress.</p>
+</section>
+<section class="leaf" aria-label="page 10">
+<p class="poem">I never enjoyed counting sheep
+we are different animals
+we are different numerals
+we are separated
+by the fact that I have fingers
+and toes
+the fact
+that           I can count
+the fact   that
+I can speak
+maybe you can speak?
+but it is the language of
+the cosmos and I am
+a black hole.</p>
+</section>
+<section class="leaf" aria-label="page 11">
+<p class="poem">···</p>
+</section>
+<section class="leaf" aria-label="page 12">
+<p class="poem">We were written
+her and I wrote.</p>
+</section>
+<section class="leaf" aria-label="page 13">
+<p class="poem">I knit her contently
+I knit her commonplace
+see that window up there?
+I made it a picture
+and in it we framed our
+lives
+where the shadows strike
+the wall and drip onto the
+floor,
+we were warm there once.
+I put it in a letter
+an envelope tied shut
+with yarn.
+I knit her completely
+I knit her discretely
+a cradle or a coffin?
+it's just a place to
+store our things.
+She was tucked in neatly
+between a Tijuana catcall
+and my lust for the night
+her words
+are water drops
+in a vacant tub
+they echo soft
+the world's thinnest drum.
+I knit her sublimely
+I knit her soulful</p>
+</section>
+<section class="leaf" aria-label="page 14">
+<p class="poem">do you remember when we
+stitched our
+fingers and toes
+together?
+I still couldn't swim
+and she
+she hugged me dry.</p>
+</section>
+<section class="leaf" aria-label="page 15">
+<p class="poem">···</p>
+</section>
+<section class="leaf" aria-label="page 16">
+<p class="poem">"Elaborate"
+said the colour to the
+mirror
+"What colour are you?"
+I ask.</p>
+</section>
+<section class="leaf" aria-label="page 17">
+<p class="poem">Never repeat yourself to
+the mirror
+this mirror reflects
+only shadows
+wet like the purple night</p>
+</section>
+<section class="leaf" aria-label="page 18">
+<p class="poem">she tells me who
+I am
+my reflection is
+her gaze</p>
+</section>
+<section class="leaf" aria-label="page 19">
+<p class="poem">we laugh
+through eyelashes
+thick as
+forests</p>
+</section>
+<section class="leaf" aria-label="page 20">
+<p class="poem">eyes just as brown
+eyes just as green.</p>
+</section>
+<section class="leaf" aria-label="page 21">
+<p class="poem">···</p>
+</section>
+<section class="leaf" aria-label="page 22">
+<p class="poem">His arms folded like
+origami
+patient paper
+dissolving into wet
+cement
+waiting, curled up
+like a crooked fishhook
+against the wall
+of a building
+which defines the city
+which defies a country
+spitting Morse code into
+the wind.</p>
+</section>
+<section class="leaf" aria-label="page 23">
+<p class="poem">The street in front of me
+is being disembowelled,
+I feel its pain.</p>
+</section>
+<section class="leaf" aria-label="page 24">
+<p class="poem">I am never late,
+but today I am.</p>
+</section>
+<section class="leaf" aria-label="page 25">
+<p class="poem">The waiting game is never
+easy for those who bore
+banal as she waits
+my bus passes by.</p>
+</section>
+<section class="leaf" aria-label="page 26">
+<p class="poem">···</p>
+</section>
+<section class="leaf" aria-label="page 27">
+<p class="poem">I write suffocate
+you hold your breath
+I write mother
+you hold her hand
+I write myself
+you read me
+I write her
+she is mine
+she is yours
+this page is a mirror
+"I am white" says the
+mirror
+the words are me
+inside of you
+a book and the cosmos
+letters burn incandescent
+stars
+in the startling realization
+that
+we are in this together
+I write warmth
+her embrace
+the night wet and cold.</p>
+</section>
+<section class="leaf" aria-label="page 28">
+<p class="poem">···</p>
+</section>
+<section class="leaf" aria-label="page 29">
+<p class="poem">Button gone missing
+and into the fold
+where the accordions bellow
+breathes an iron lung
+decadent figures dance
+between shadows
+of stars.</p>
+</section>
+<section class="leaf" aria-label="page 30">
+<p class="poem">Button gone missing
+a matrix of
+apology
+the sun cathartic
+the midday moon
+button of the sky.</p>
+</section>
+<section class="leaf" aria-label="page 31">
+<p class="poem">Button gone missing
+and into the fray
+apologetic sky
+the melody of noon
+where streets cracked
+like elephant skin
+greet the safety of
+our shoes
+and all while I am
+with them I am
+missing you.</p>
+</section>
+<section class="leaf" aria-label="page 32">
+<p class="poem">···</p>
+</section>
+<section class="leaf" aria-label="page 33">
+<p class="poem">I wrote her a beautiful bird
+a sparrow
+born of a gunshot wound
+the same bird that
+rattled around
+my ribcage
+blood red sparrow
+parade with the day
+written with red ribbon
+a spoon in her nest
+see that window up there?
+I made it a picture
+and in it
+shadows
+mirroring the mirage of life
+so pretty sewn into the
+drapes
+so pretty where it becomes
+difficult
+to
+decipher
+where I begin
+and you end.</p>
+</section>
+<section class="leaf" aria-label="page 34">
+<p class="poem">···</p>
+</section>
+<section class="leaf" aria-label="page 35">
+<p class="poem">So pretty
+the mirror that forgets
+our reflection
+so pretty the cause
+pretty pretty pleased
+petty pestilence
+so pretty pendant
+brass of bone skin
+pretty picture
+window thief
+prettied up
+prying voyeur
+cold cuckold
+adrift with the snow
+pillowed crystalline white
+so pretty the mirror
+that reflects
+childhood dreams
+so pretty analysis
+psycho or none-
+so pretty nun
+angelic soft
+breast of
+mother
+so pretty word
+so pretty pretty
+so pretty kiss
+lip service
+for the deaf
+so pretty sky
+open to let
+us in.</p>
+</section>
+<section class="leaf" aria-label="page 36">
+<p class="poem">···</p>
+</section>
+<section class="leaf" aria-label="page 37">
+<p class="poem">Spectrum
+expect 'em
+spectrum
+except 'em
+spectrum
+reject 'em.
+ask again
+repeat
+"Silver! I am silver!"
+says the mirror.</p>
+</section>
+<section class="leaf" aria-label="page 38">
+<p class="poem">"Lies! all lies!"
+science replies.</p>
+</section>
+<section class="leaf" aria-label="page 39">
+<p class="poem">···</p>
+</section>
+<section class="leaf" aria-label="page 40">
+<p class="poem">I beat the drum
+inside my head
+swollen becomes the
+membrane</p>
+</section>
+<section class="leaf" aria-label="page 41">
+<p class="poem">crackling struck
+mirrored vagueness
+where obscurantists
+cannot be wrong</p>
+</section>
+<section class="leaf" aria-label="page 42">
+<p class="poem">"I am black"
+says the mirror
+"wrong again"
+I say I say.</p>
+</section>
+<section class="leaf" aria-label="page 43">
+<p class="poem">I bright the flame
+inside my liver
+one drink
+too too many</p>
+</section>
+<section class="leaf" aria-label="page 44">
+<p class="poem">I bright the light
+behind the mirror
+one switch
+too too many</p>
+</section>
+<section class="leaf" aria-label="page 45">
+<p class="poem">"I smell of whisky"
+says the mirror
+"that smell is me"
+I say.</p>
+</section>
+<section class="leaf" aria-label="page 46">
+<p class="poem">I beat the drum
+inside my head
+so pretty pulsing
+heartbeat in a skull</p>
+</section>
+<section class="leaf" aria-label="page 47">
+<p class="poem">the sparrow spiralled
+caught my eye
+semitone eye
+sepia tone vision</p>
+</section>
+<section class="leaf" aria-label="page 48">
+<p class="poem">"I am brown"
+says the mirror
+"you are not"
+I say.</p>
+</section>
+<section class="leaf" aria-label="page 49">
+<p class="poem">I burn the night
+incandescent
+I burn the day
+sebutone</p>
+</section>
+<section class="leaf" aria-label="page 50">
+<p class="poem">"I have soft skin"
+says the mirror
+"that is I"
+I say.</p>
+</section>
+<section class="leaf" aria-label="page 51">
+<p class="poem">Hands who have
+forgotten the
+pleasure of
+work</p>
+</section>
+<section class="leaf" aria-label="page 52">
+<p class="poem">eyes who have
+forgotten
+that mirrors
+lie.</p>
+</section>
+<section class="leaf" aria-label="page 53">
+<p class="poem">···</p>
+</section>
+<section class="leaf" aria-label="page 54">
+<p class="poem">I asked myself:
+"what is the difference
+between idolatry and
+adultery?"</p>
+</section>
+<section class="leaf" aria-label="page 55">
+<p class="poem">"Everything" I said,
+"you either want to
+fuck a celebrity
+or be one"</p>
+</section>
+<section class="leaf" aria-label="page 56">
+<p class="poem">placeless
+and placelessness
+celebratory incest
+we are the same
+the mirror and I
+changing positions
+inside out
+outside in
+with my back to it
+the mirror will make
+its faces
+colourless portrait
+we share this lie</p>
+</section>
+<section class="leaf" aria-label="page 57">
+<p class="poem">the ambiguity of nature
+of the cosmos
+of our love
+into the fold
+and into the fray.</p>
+</section>
+<section class="leaf" aria-label="page 58">
+<p class="poem">"I am grey"
+the mirror says
+"you are not"
+I say.</p>
+</section>
+<section class="leaf" aria-label="page 59">
+<p class="poem">Colourless foul thing
+colour it whatever
+colour it deceitful
+colour it her pretty
+colour it her gone
+colour it you're leaving
+begun be gone
+be gone begun
+colour it memory
+don't forget to forget
+colour it amnesia
+and stray from its eyes.</p>
+</section>
+<section class="leaf" aria-label="page 60">
+<p class="poem">"I am cold"
+the mirror says
+"for once you are right"
+I say I say.</p>
+</section>
+<section class="end">
+<h2>whole again</h2>
+<div class="go">
+<a href="/chapbooks/ecology-of-the-moment/">next: ecology of the moment</a>
+<a href="/#chapbooks">all chapbooks</a>
+</div>
+</section>
+</div>
+<div class="stage"><pre aria-hidden="true">
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⣀⡀
+⠀⠀⠀⠀⠀⢀⣀⣀⣠⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣷⣦⣄⣀⣀⡀
+⠀⠀⠀⠀⠀⢸⣿⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⢸⣿⣿⣿⣿⡿⠟⠁⠀⠀⣀⣾⣿⣿⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⢸⣿⣿⡿⠋⠀⠀⠀⣠⣾⣿⡿⠋⠁⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⢸⠟⠉⠀⠀⢀⣴⣾⣿⠿⠋⠀⠀⠀⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣠⣴⣿⣿⠟⠁⠀⠀⠀⠀⠀⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⠀⣠⣾⣿⡿⠋⠁⠀⠀⠀⠀⠀⣠⣶⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⢸⣿⠿⠋⠀⠀⠀⠀⠀⢀⣠⣾⡿⠟⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⠘⠁⠀⠀⠀⠀⠀⢀⣴⣿⡿⠋⣠⣴⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⠀⠀⣠⣾⣿⠟⢁⣠⣾⣿⣿⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⢀⣠⣾⡿⠋⢁⣴⣿⣿⣿⣿⣿⠀⣿⡇
+⠀⠀⠀⠀⠀⢸⣿⣀⣀⣀⣈⣉⣉⣀⣀⣉⣉⣉⣉⣉⣉⣉⣀⣿⡇
+⠀⠀⠀⠀⠀⠘⠛⠛⠛⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠛⠛⠛⠃
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠉⠛⠛⠛⠛⠋⠉
+</pre></div>
+</main>
+<nav class="turn" aria-label="pages">
+<button type="button">previous</button>
+<output></output>
+<button type="button">next</button>
+</nav>
+</div>
 </body>
 </html>
