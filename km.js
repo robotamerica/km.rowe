@@ -2,10 +2,47 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const root=document.documentElement,still=matchMedia("(prefers-reduced-motion: reduce)");
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
-const click=new Audio("/assets/click.wav");
-const tick=()=>{if(store.get("sound")==="off")return;click.currentTime=0;click.play().catch(()=>{})};
-
 const MODES={"alt-mode":"blue","crt-mode":"green","epaper-mode":"paper"},names=Object.keys(MODES);
+const SCALE=[0,3,5,7,10,12,15,17,19,22,24];
+const VOICE={"alt-mode":["triangle",.34],"crt-mode":["square",.12],"epaper-mode":["sine",.42]};
+const ear={
+  ctx:null,out:null,click:null,
+  get on(){return store.get("hush")!=="yes"},
+  start(){
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(navigator.audioSession)navigator.audioSession.type="playback";
+    const c=this.ctx=new AC(),squash=c.createDynamicsCompressor();
+    this.out=c.createGain();this.out.gain.value=.9;this.out.connect(squash).connect(c.destination);
+    const n=c.sampleRate*.05,b=this.grit=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
+    fetch("/assets/click.wav").then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>this.click=b).catch(()=>{});
+  },
+  play(make){
+    if(!this.on)return;
+    if(!this.ctx)this.start();
+    const c=this.ctx;if(!c)return;
+    if(c.state==="running")make(c.currentTime+.01);
+    else c.resume().then(()=>make(c.currentTime+.03)).catch(()=>{});
+  },
+  buzz(buffer,at,gain,rate=1,hz){
+    const c=this.ctx,n=c.createBufferSource(),g=c.createGain();
+    n.buffer=buffer;n.playbackRate.value=rate;g.gain.value=gain;
+    if(hz){const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=hz;f.Q.value=5;n.connect(f).connect(g)}else n.connect(g);
+    g.connect(this.out);n.start(at);
+  },
+  note(step,at,len=.5,soft=1){
+    const c=this.ctx,o=c.createOscillator(),g=c.createGain(),[type,vol]=VOICE[root.dataset.mode]||VOICE["alt-mode"];
+    o.type=type;o.frequency.value=196*2**(SCALE[Math.max(0,Math.min(SCALE.length-1,step))]/12);
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*soft,at+.008);g.gain.exponentialRampToValueAtTime(.0008,at+len);
+    o.connect(g).connect(this.out);o.start(at);o.stop(at+len+.02);
+  },
+  tap(at){this.click?this.buzz(this.click,at,2.2):this.buzz(this.grit,at,.9,1,1800)}
+};
+const tick=()=>ear.play(t=>ear.tap(t));
+const hum=i=>{if(ear.ctx?.state==="running")ear.play(t=>ear.note(i,t,.35,.45))};
+const scatter=()=>ear.play(t=>{ear.tap(t);for(let i=0;i<22;i++)ear.buzz(ear.grit,t+.03+(i/22)**1.6*.7,.9*(1-i/26),1,700+Math.random()*3200)});
+const leafSound=part=>ear.play(t=>{ear.tap(t);ear.note(Math.round(part*(SCALE.length-1)),t+.03,.6,.8)});
+const whole=()=>ear.play(t=>[0,2,4,5,7,10].forEach((n,i)=>ear.note(n,t+i*.09,1.6,.7)));
 const nextMode=()=>names[(names.indexOf(root.dataset.mode)+1)%names.length];
 
 const BITS=[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[0,3],[1,3]];
@@ -97,9 +134,9 @@ class Field{
 
 function controls(field){
   const m=$("#mode"),s=$("#sound");
-  const label=()=>{m.textContent=MODES[nextMode()];m.setAttribute("aria-label",`switch to ${MODES[nextMode()]} mode`);s.textContent=store.get("sound")==="off"?"sound on":"sound off"};
-  m.onclick=()=>{root.dataset.mode=nextMode();store.set("mode",root.dataset.mode);label();tick();field?.run()};
-  s.onclick=()=>{store.set("sound",store.get("sound")==="off"?"on":"off");label();tick()};
+  const label=()=>{m.textContent=MODES[nextMode()];m.setAttribute("aria-label",`switch to ${MODES[nextMode()]} mode`);s.textContent=ear.on?"sound: on":"sound: off";s.setAttribute("aria-label",ear.on?"sound is on, turn it off":"sound is off, turn it on")};
+  m.onclick=()=>{root.dataset.mode=nextMode();store.set("mode",root.dataset.mode);label();ear.play(t=>{ear.tap(t);ear.note(5,t+.03,.6,.8)});field?.run()};
+  s.onclick=()=>{store.set("hush",ear.on?"yes":"no");label();whole()};
   label();
 }
 
@@ -109,8 +146,8 @@ function shelf(field){
     i=(i+links.length)%links.length;if(i===cur)return;cur=i;
     links.forEach((a,j)=>a.classList.toggle("on",j===i));field.show(arts[i]);
   };
-  links.forEach((a,i)=>{a.onpointerenter=e=>{if(e.pointerType==="mouse")pick(i)};a.onfocus=()=>pick(i)});
-  $(".stage").onclick=()=>{field.burst();pick(cur+1);tick()};
+  links.forEach((a,i)=>{a.onpointerenter=e=>{if(e.pointerType==="mouse"){if(i!==cur)hum(i*2);pick(i)}};a.onfocus=()=>pick(i)});
+  $(".stage").onclick=()=>{field.burst();pick(cur+1);scatter();ear.play(t=>ear.note(cur*2,t+.45,.9,.8))};
   $("#anywhere").onclick=e=>{
     e.preventDefault();
     const a=links[Math.floor(Math.random()*links.length)];
@@ -133,10 +170,10 @@ function book(field){
     out.textContent=i<n?`${i+1} of ${n}`:"end";back.disabled=i===0;on.disabled=i===n;
     field.gather(i===n?1:i/n);
     history.replaceState(null,"",i<n?"#p"+(i+1):location.pathname);
-    store.set(key,i<n?i:0);scrollTo({top:0,behavior:"instant"});if(!quiet)tick();
+    store.set(key,i<n?i:0);scrollTo({top:0,behavior:"instant"});if(!quiet)opening?scatter():i===n?whole():leafSound(i/n);
     if(opening&&!quiet)on.focus({preventScroll:true});
   };
-  const all=()=>{state("all");history.replaceState(null,"",location.pathname);tick();scrolled()};
+  const all=()=>{state("all");field.burst();history.replaceState(null,"",location.pathname);scatter();scrolled()};
   const scrolled=()=>{if(room.dataset.state==="all")field.gather(Math.min(1,scrollY/Math.max(1,root.scrollHeight-innerHeight)))};
   const fromHash=()=>{const p=+location.hash.slice(2);if(p>0&&p<=n)turn(p-1,true)};
   field.show(art);

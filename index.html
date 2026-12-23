@@ -11,14 +11,14 @@
 document.documentElement.classList.add("js");
 try{const m=localStorage.getItem("mode");if(["alt-mode","crt-mode","epaper-mode"].includes(m))document.documentElement.dataset.mode=m}catch{}
 </script>
-<script src="/km.js" defer></script>
+<script src="/km.js?v=2" defer></script>
 </head>
 <body>
 <div class="room">
 <canvas aria-hidden="true"></canvas>
 <header>
 <h1 class="name">km.rowe</h1>
-<button id="sound" type="button">sound off</button>
+<button id="sound" type="button">sound: on</button>
 <button id="mode" type="button">green</button>
 </header>
 <main class="shelf" id="chapbooks">
@@ -31,7 +31,7 @@ try{const m=localStorage.getItem("mode");if(["alt-mode","crt-mode","epaper-mode"
 <li><a href="/chapbooks/autogenic/" data-art="art4" data-pages="24">autogenic mapping &amp; other transgressive cartographies<small>kevin m rowe, 24 pages</small></a></li>
 <li><a href="/chapbooks/poem%5Bom%5Doem%5Bpoem%5D/" data-art="art5" data-pages="94">poem[oṃ]oem[poem]<small>kevin m rowe, 94 pages</small></a></li>
 </ul>
-<p class="hint"><a id="anywhere" href="/chapbooks/a-poem/">open anywhere</a><a href="#about">about</a><a href="#links">links</a></p>
+<p class="hint"><a id="anywhere" href="/chapbooks/a-poem/">open anywhere</a><a href="#about">about</a><a href="#links">links</a><a href="https://kmnada.page">print shop</a></p>
 </div>
 <button class="stage" type="button" aria-label="next drawing"><pre aria-hidden="true">
 ⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⡀
@@ -55,6 +55,7 @@ try{const m=localStorage.getItem("mode");if(["alt-mode","crt-mode","epaper-mode"
 <section id="links">
 <h2>his other personalities</h2>
 <ul class="links">
+<li><a href="https://kmnada.page">kmnada.page <span>print a chapbook, or support</span></a></li>
 <li><a href="https://kmsgarden.com">kmsgarden.com <span>digital garden</span></a></li>
 <li><a href="https://kmrowe.info">kmrowe.info <span>work and projects</span></a></li>
 <li><a href="https://robotameri.ca">robotameri.ca <span>blog</span></a></li>
@@ -65,7 +66,6 @@ try{const m=localStorage.getItem("mode");if(["alt-mode","crt-mode","epaper-mode"
 <li><a href="https://404commons.com">the 404 commons <span>pages as seeds</span></a></li>
 <li><a href="https://kmnada.mmm.page">kmnada.mmm.page <span>old</span></a></li>
 <li><a href="https://special.fish/leaf">special.fish <span>social</span></a></li>
-<li><a href="https://ko-fi.com/kmrowe">ko-fi <span>support</span></a></li>
 </ul>
 </section>
 </div>
